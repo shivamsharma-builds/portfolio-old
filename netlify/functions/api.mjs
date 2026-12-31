@@ -639,11 +639,33 @@ async function main(request) {
 
   // A lightweight diagnostic endpoint lets you test TiDB connectivity without
   // running schema migrations or exposing credentials.
-  if (path === "/health" && method === "GET") {
+ /* if (path === "/health" && method === "GET") {
     validateDatabaseConfig();
     await db.query("SELECT 1 AS connected");
     return json({ ok: true, database: "connected", driver: "mysql2" });
+  } */
+  if (path === "/health" && method === "GET") {
+  try {
+    validateDatabaseConfig();
+    await db.query("SELECT 1");
+
+    return json({
+      status: "healthy",
+      server: "running",
+      database: "connected",
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error("Health check failed:", error.message);
+
+    return json({
+      status: "unhealthy",
+      server: "running",
+      database: "disconnected",
+      timestamp: new Date().toISOString()
+    }, 503);
   }
+}
 
   validateDatabaseConfig();
   await readySchema();
