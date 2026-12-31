@@ -7,7 +7,7 @@ This build is prepared for Netlify with:
 - A signed, HttpOnly admin session cookie instead of Express in-memory sessions.
 - A distinct hero image and profile image target on `index.html`, so the Admin panel's **Hero Photo** and **Profile Image** update the correct sections.
 - Browser image compression and local preview before upload.
-- Existing Aiven/MySQL data remains the source of portfolio content.
+- Existing TiDB Cloud Serverless (MySQL-compatible) data remains the source of portfolio content.
 
 ## Deploy to Netlify
 
@@ -19,12 +19,14 @@ This build is prepared for Netlify with:
    - `DB_USER`
    - `DB_PASSWORD`
    - `DB_NAME`
-   - `DB_SSL=true`
+   - `DB_SSL=true` (the function enforces TLS 1.2+ for TiDB Serverless)
    - `ADMIN_EMAIL`
    - `ADMIN_PASSWORD`
    - `SESSION_SECRET`
-4. The first function request creates any missing compatible tables/columns and creates the first admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD` if the `admins` table is empty.
-5. Open `/admin.html`, sign in, upload a Hero Photo and Profile Image, save, then open the public site and hard-refresh.
+4. Set `DB_PORT=4000`, use the PUBLIC endpoint hostname copied from TiDB Cloud > Connect (hostname only, without `https://` or a port), and use the username/password shown there. TiDB Cloud Serverless requires TLS; the function enables TLS 1.2+.
+5. Test the database connection at `/api/health`. A successful response looks like `{"ok":true,"database":"connected","driver":"mysql2"}`.
+6. The first non-health API request creates any missing compatible tables/columns and creates the first admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD` if the `admins` table is empty.
+7. Open `/admin.html`, sign in, upload a Hero Photo and Profile Image, save, then open the public site and hard-refresh.
 
 ## Database
 
@@ -32,4 +34,4 @@ Run `schema.sql` against the existing MySQL database if it has never been initia
 
 ## Important security note
 
-Do **not** commit `.env` or database credentials. The original uploaded archive contained live credentials, so rotate the Aiven database password, admin password, and session secret before putting this project into a public repository or production deployment.
+Do **not** commit `.env` or database credentials. Never put real database credentials, admin passwords, or session secrets in the ZIP or a public repository. If any real credentials have previously been shared or committed, rotate them in TiDB Cloud and Netlify.
