@@ -14,7 +14,10 @@
 
   <meta name="description" content="Explore Shivam Sharma's portfolio featuring web development, responsive websites, JavaScript projects, and C++ programming.">
 
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Shivam Sharma">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="keywords" content="Shivam Sharma, web developer, C++ programmer, portfolio, JavaScript, responsive web development">
 
   <link rel="canonical" href="https://shivamsharma-builds.netlify.app/">
 
@@ -29,12 +32,20 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Shivam Sharma | Web Developer &amp; C++ Programmer">
   <meta name="twitter:description" content="Explore Shivam Sharma's portfolio featuring web development, responsive websites, JavaScript projects, and C++ programming.">
+  <meta name="twitter:image" content="https://shivamsharma-builds.netlify.app/src/assets/images/profile.jpg">
+  <meta property="og:image:alt" content="Shivam Sharma portfolio profile image">
+  <meta property="og:site_name" content="Shivam Sharma Portfolio">
+  <link rel="preload" as="image" href="./src/assets/images/profile.jpg">
 
   <meta name="theme-color" content="#0a0a23">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="./public/icons/favicon.png">
 
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://shivamsharma-builds.netlify.app/#person","name":"Shivam Sharma","url":"https://shivamsharma-builds.netlify.app/","image":"https://shivamsharma-builds.netlify.app/src/assets/images/profile.jpg","jobTitle":"Web Developer and C++ Programmer","description":"Web developer focused on modern, responsive websites and C++ programming.","sameAs":["https://github.com/shivamsharma-builds"]},{"@type":"WebSite","@id":"https://shivamsharma-builds.netlify.app/#website","url":"https://shivamsharma-builds.netlify.app/","name":"Shivam Sharma Portfolio","description":"Portfolio of Shivam Sharma, Web Developer and C++ Programmer.","publisher":{"@id":"https://shivamsharma-builds.netlify.app/#person"},"inLanguage":"en"},{"@type":"ProfilePage","@id":"https://shivamsharma-builds.netlify.app/#profile","url":"https://shivamsharma-builds.netlify.app/","name":"Shivam Sharma | Web Developer & C++ Programmer","mainEntity":{"@id":"https://shivamsharma-builds.netlify.app/#person"}}]}
+  </script>
   <!-- CSS -->
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -64,17 +75,19 @@
     </div>
   </div>
 
-  <div class="site-content" hidden>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="site-content">
 
     <div data-component="Navbar"></div>
 
-    <main>
+    <main id="main-content">
 
       <button class="box-down" type="button" aria-label="Scroll to top">
         <img src="./public/icons/uparrow.png" alt="">
       </button>
 
-      <div data-component="Hero"></div>
+      <div data-component="Hero"><section class="firstsection" id="home" aria-labelledby="hero-title"><div class="leftsection"><span>Hi, I'm</span><span class="purple" id="hero-name">Shivam Sharma</span><h2 id="hero-title">Web Developer &amp; C++ Programmer</h2><p id="element" aria-live="polite">Building modern, responsive web experiences.</p></div><div class="rightsection"><img id="hero-visual-image" src="./public/icons/deb2.png" alt="Developer illustration" width="320" height="320"></div></section></div>
 
       <hr>
 
@@ -126,7 +139,7 @@
             <img
               id="profile-image"
               src="./src/assets/images/profile.jpg"
-              alt="Portrait of Shivam Sharma">
+              alt="Portrait of Shivam Sharma" width="420" height="420" fetchpriority="high">
           </div>
 
         </div>
@@ -135,31 +148,31 @@
 
       <hr>
 
-      <div data-component="About"></div>
+      <div data-component="About"><section class="about-box" id="about" aria-labelledby="about-title"><div class="about-text"><div class="about-heading"><span class="section-kicker">About</span><h2 id="about-title">About Me</h2></div><p id="about-text">I am Shivam Sharma, a web developer and C++ programmer interested in building modern, responsive websites and solving problems with efficient code.</p><div class="about-columns"><div class="about-block"><h3>What I Do</h3><p id="what-i-do">I work on web development, responsive interfaces, JavaScript projects and programming with C++.</p></div><div class="about-block"><h3>My Goals</h3><p id="goals">My goal is to keep learning, improve my engineering skills and build useful digital experiences.</p></div></div></div></section></div>
 
       <hr>
 
-      <div data-component="Education"></div>
+      <div data-component="Education"><section class="project-section" id="education" aria-labelledby="education-title"><h2 id="education-title">Education</h2><div class="project-grid" id="education-list"><p>Education details and academic background.</p></div></section></div>
 
       <hr>
 
-      <div data-component="Experience"></div>
+      <div data-component="Experience"><section class="project-section" id="experience" aria-labelledby="experience-title"><h2 id="experience-title">Experience</h2><div class="project-grid" id="experience-list"><p>Professional experience, roles and practical work.</p></div></section></div>
 
       <hr>
 
-      <div data-component="Skills"></div>
+      <div data-component="Skills"><section class="secondsection" id="skills" aria-labelledby="skills-title"><h2 id="skills-title">Skills &amp; Expertise</h2><div class="box" id="skills-list"><p>Web development, JavaScript, responsive design and C++ programming.</p></div></section></div>
 
       <hr>
 
-      <div data-component="Projects"></div>
+      <div data-component="Projects"><section class="project-section" id="projects" aria-labelledby="projects-title"><h2 id="projects-title">My Projects</h2><div class="project-grid" id="projects-list"><p>Explore selected web development and programming projects.</p></div></section></div>
 
       <hr>
 
-      <div data-component="Certificates"></div>
+      <div data-component="Certificates"><section class="project-section" id="certificates" aria-labelledby="certificates-title"><h2 id="certificates-title">Certificates</h2><div class="project-grid" id="certificates-list"><p>Professional certificates and completed learning achievements.</p></div></section></div>
 
     </main>
 
-    <div data-component="Contact"></div>
+    <div data-component="Contact"><footer id="contact"><div class="footer-container"><section class="contact-info" aria-labelledby="contact-title"><h2 id="contact-title">Contact Me</h2><p class="contact-description">Have a project, idea, or opportunity in mind? Send me a message and I’ll get back to you.</p><div class="contact-item"><img src="./public/icons/gmail.png" alt="" aria-hidden="true" width="32" height="32"><div><h3>Email</h3><a id="contact-email" href="mailto:shivamsharma123jmt@gmail.com">shivamsharma123jmt@gmail.com</a></div></div><div class="contact-item"><img src="./public/icons/github.png" alt="" aria-hidden="true" width="32" height="32"><div><h3>GitHub</h3><a id="contact-github" href="https://github.com/shivamsharma-builds" target="_blank" rel="noopener noreferrer">github.com/shivamsharma-builds</a></div></div><div class="contact-item"><span class="contact-icon" aria-hidden="true">📍</span><div><h3>Location</h3><p id="contact-location">India</p></div></div></section><form class="contact-form" id="contact-form" novalidate><h2>Send Me a Message</h2><div class="form-group"><label for="name">Name</label><input type="text" id="name" name="name" placeholder="Your Name" autocomplete="name" required></div><div class="form-group"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="Your Email" autocomplete="email" required></div><div class="form-group"><label for="message">Message</label><textarea id="message" name="message" placeholder="Your Message" required></textarea></div><button type="submit" class="submit-btn">Send Message</button><p class="form-status" id="form-status" role="status" aria-live="polite"></p></form></div><div class="footer-bottom"><p>© 2026 <strong id="footer-name">Shivam Sharma</strong>. All Rights Reserved.</p><p class="footer-description">A personal portfolio showcasing my skills, projects, and passion for creating modern and meaningful digital experiences.</p></div></footer></div>
 
   </div>
 

@@ -493,6 +493,32 @@ app.get("/api/session", (req, res) =>
   }),
 );
 
+
+app.get("/api/health", async (req, res) => {
+  try {
+    // Check database connectivity
+    await pool.query("SELECT 1");
+
+    res.status(200).json({
+      status: "healthy",
+      server: "running",
+      database: "connected",
+      timestamp: new Date().toISOString()
+    });
+
+  } catch (error) {
+    console.error("Database health check failed:", error.message);
+
+    res.status(503).json({
+      status: "unhealthy",
+      server: "running",
+      database: "disconnected",
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+
 app.get("/api/public", async (_req, res) => {
   try {
     const [[rawSite]] = await pool.query(

@@ -66,6 +66,9 @@ async function loadComponents() {
         return;
       }
 
+      // Preserve crawlable HTML fallback content; fetch only empty legacy mounts.
+      if (mount.children.length > 0) return;
+
       try {
         const response = await fetch(
           `./src/components/${name}.html`,
