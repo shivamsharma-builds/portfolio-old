@@ -116,7 +116,7 @@ async function ensureColumn(table, column, definition) {
 }
 
 async function ensureSchemaCompatibility() {
-  // Keep old Aiven data. Add only safe, nullable/has-default columns that the current
+  // Keep the existing MySQL-compatible database data. Add only safe, nullable/has-default columns that the current
   // portfolio UI understands. Legacy required columns are handled dynamically below.
   const site = [
     ["name", "VARCHAR(255) NULL"],
