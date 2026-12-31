@@ -3,20 +3,34 @@ import mysql from "mysql2/promise";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 
+// TiDB Cloud Serverless uses its PUBLIC endpoint on port 4000 and requires TLS.
+// Keep the pool small because Netlify Functions are short-lived/serverless.
 const db = mysql.createPool({
   host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT || 3306),
+  port: Number(process.env.DB_PORT || 4000),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME || "defaultdb",
+  database: process.env.DB_NAME || "test",
   ssl: {
     minVersion: "TLSv1.2",
     rejectUnauthorized: true,
   },
   waitForConnections: true,
-  connectionLimit: 5,
+  connectionLimit: 1,
+  connectTimeout: 15000,
   enableKeepAlive: true,
 });
+
+function validateDatabaseConfig() {
+  const required = ["DB_HOST", "DB_USER", "DB_PASSWORD"];
+  const missing = required.filter((key) => !process.env[key]);
+  if (missing.length) {
+    throw new Error(`Missing Netlify environment variable(s): ${missing.join(", ")}`);
+  }
+  if (!Number.isInteger(Number(process.env.DB_PORT || 4000))) {
+    throw new Error("DB_PORT must be a valid TCP port number (TiDB Serverless uses 4000).");
+  }
+}
 
 const uploads = getStore("portfolio-uploads");
 const SESSION_COOKIE = "portfolio_admin";
@@ -242,7 +256,15 @@ async function ensureSchema() {
 }
 let schemaPromise;
 function readySchema() {
-  return (schemaPromise ||= ensureSchema());
+  if (!schemaPromise) {
+    schemaPromise = ensureSchema().catch((error) => {
+      // Do not permanently cache a rejected initialization promise. A later
+      // invocation should be able to retry after a transient TiDB outage.
+      schemaPromise = null;
+      throw error;
+    });
+  }
+  return schemaPromise;
 }
 async function addColumn(table, column, definition) {
   const [rows] = await db.query(
@@ -608,13 +630,23 @@ async function handleProject(request) {
 }
 
 async function main(request) {
-  await readySchema();
   const url = new URL(request.url);
   let path = url.pathname.replace(/\/+$/, "");
   path =
     path.replace(/^\/\.netlify\/functions\/api/, "").replace(/^\/api/, "") ||
     "/";
   const method = request.method.toUpperCase();
+
+  // A lightweight diagnostic endpoint lets you test TiDB connectivity without
+  // running schema migrations or exposing credentials.
+  if (path === "/health" && method === "GET") {
+    validateDatabaseConfig();
+    await db.query("SELECT 1 AS connected");
+    return json({ ok: true, database: "connected", driver: "mysql2" });
+  }
+
+  validateDatabaseConfig();
+  await readySchema();
   if (path === "/media" || path.startsWith("/media/")) {
     if (method !== "GET") return json({ error: "Method not allowed" }, 405);
     const key = decodeURIComponent(path.replace(/^\/media\//, ""));
