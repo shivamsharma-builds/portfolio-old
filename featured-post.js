@@ -7,7 +7,7 @@
       const card = document.createElement("article"); card.className = "featured-post-card";
       const title = document.createElement("h3"); title.textContent = post.title;
       const desc = document.createElement("p"); desc.textContent = post.description || "";
-      const link = document.createElement("a"); link.className = "button-link"; link.href = `/blog.html?post=${encodeURIComponent(post.slug)}`; link.textContent = "Read featured post";
+      const link = document.createElement("a"); link.className = "button-link"; link.href = `/blog/${encodeURIComponent(post.slug)}/`; link.textContent = "Read featured post";
       card.append(title, desc, link); blogMount.replaceChildren(card);
     }
     const posts = data.linkedinPosts || [];

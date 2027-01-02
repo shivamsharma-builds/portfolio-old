@@ -535,6 +535,29 @@ app.get("/api/session", (req, res) =>
   }),
 );
 
+// Clean section URLs: /about, /skills, /projects, etc. Serve the portfolio shell.
+app.get(["/", "/about", "/skills", "/projects", "/experience", "/certificates", "/education", "/social-links", "/featured-linkedin", "/contact"], (_req, res) => {
+  res.sendFile(path.join(ROOT, "index.html"));
+});
+// Dynamic blog article URLs use the same blog shell; blog.js resolves the slug.
+app.get("/blog/:slug", (req, res, next) => {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(req.params.slug)) return res.status(404).end();
+  res.sendFile(path.join(ROOT, "blog.html"), err => { if (err) next(err); });
+});
+
+app.get(["/blog", "/blog/"], (req, res) => {
+  const blogPath = path.join(ROOT, "blog.html");
+
+  console.log("Blog route requested:", req.originalUrl);
+  console.log("Looking for blog file:", blogPath);
+
+  if (!fs.existsSync(blogPath)) {
+    return res.status(404).send("blog.html not found in project root");
+  }
+
+  res.sendFile(blogPath);
+});
+
 
 app.get("/api/health", async (req, res) => {
   try {

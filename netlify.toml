@@ -16,6 +16,17 @@
   to = "/admin.html"
   status = 200
 
+# Blog listing URLs
+[[redirects]]
+  from = "/blog/"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
+  status = 200
+
 [[headers]]
   for = "/api/media/*"
   [headers.values]
@@ -43,3 +54,67 @@
   for = "/robots.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+
+# Portfolio clean URL routes
+[[redirects]]
+  from = "/about"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/skills"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/projects"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/experience"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/certificates"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/education"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/social-links"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/featured-linkedin"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
+  status = 200
+
+
+
+# Dynamic blog articles (database/GitHub posts) use the shared blog renderer.
+[[redirects]]
+  from = "/blog/:slug"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/:slug/"
+  to = "/blog.html"
+  status = 200

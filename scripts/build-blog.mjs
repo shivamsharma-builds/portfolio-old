@@ -116,10 +116,10 @@ ${published ? `<meta property="article:published_time" content="${published}">` 
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 <link rel="icon" type="image/png" href="/public/icons/favicon.png"><link rel="stylesheet" href="/styles.css">
 </head><body><a class="skip-link" href="#article-main">Skip to article</a>
-<header class="site-header"><nav class="vertical-nav" aria-label="Main navigation"><a class="brand" href="/index.html">Shivam Sharma</a><div class="right"><ul><li><a href="/index.html">Home</a></li><li><a href="/blog.html">Blog</a></li></ul></div></nav></header>
-<main id="article-main" class="blog-page"><nav aria-label="Breadcrumb"><a href="/blog.html">Blog</a> / <span>${esc(post.title)}</span></nav>
+<header class="site-header"><nav class="vertical-nav" aria-label="Main navigation"><a class="brand" href="/">Shivam Sharma</a><div class="right"><ul><li><a href="/">Home</a></li><li><a href="/blog">Blog</a></li></ul></div></nav></header>
+<main id="article-main" class="blog-page"><nav aria-label="Breadcrumb"><a href="/blog">Blog</a> / <span>${esc(post.title)}</span></nav>
 <article class="blog-article"><header><span class="section-kicker">${tags.map(esc).join(' · ')}</span><h1>${esc(post.title)}</h1><p class="blog-post-meta">By Shivam Sharma${published ? ` · <time datetime="${published}">${published}</time>` : ''}</p><p>${esc(description)}</p></header>${content}</article>
-<p><a href="/blog.html">← Back to all articles</a></p></main><footer class="blog-footer"><a href="/index.html">← Back to portfolio</a><p>© 2027 Shivam Sharma</p></footer></body></html>`;
+<p><a href="/blog">← Back to all articles</a></p></main><footer class="blog-footer"><a href="/">← Back to portfolio</a><p>© 2027 Shivam Sharma</p></footer></body></html>`;
   const output = path.join(root, 'blog', post.slug, 'index.html');
   await fs.mkdir(path.dirname(output), { recursive: true });
   await fs.writeFile(output, html, 'utf8');
