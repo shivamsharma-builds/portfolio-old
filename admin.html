@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Portfolio Admin Dashboard</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
   <style>
     :root {
       --bg: #f6f7f9;
@@ -641,11 +642,19 @@ Web Enthusiast"></textarea></div>
               Card</button><button type="button" id="newEducation">+ Add Education</button></div>
         </div>
         <div id="education"></div>
+
+      <div class="card" id="blogCard">
+        <div class="section-title"><div><h2>Blog & Featured LinkedIn Post</h2><p class="muted small">Manage posts and your featured LinkedIn update directly from this dashboard.</p></div><div class="card-tools"><button type="button" id="newBlogPost">+ New Blog Post</button></div></div>
+        <div class="section-title"><div><h3>Featured LinkedIn Posts</h3><p class="muted small">Add and manage multiple LinkedIn posts shown on your portfolio.</p></div><div class="card-tools"><button type="button" id="newLinkedinPost">+ Add Featured Post</button></div></div>
+        <div id="linkedinPostsAdmin"></div><p id="linkedinStatus" class="status" role="status"></p>
+        <hr>
+        <h3>Blog Posts</h3><p class="muted small">Create, edit, publish, feature or delete Markdown articles. Slugs become your article URLs.</p>
+        <div id="blogPostsAdmin"></div><p id="blogStatus" class="status" role="status"></p>
       </div>
 
     </section>
   </div>
-  <script src="/admin.js?v=20260826"></script>
+  <script src="/admin.js?v=20270103"></script>
 </body>
 
 </html>

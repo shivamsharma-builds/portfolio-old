@@ -4,7 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "node --watch server.js",
-    "start": "node server.js"
+    "build": "node scripts/build-blog.mjs",
+    "start": "node server.js",
+    "check": "node --check server.js && node --check script.js && node --check admin.js && node --check netlify/functions/api.mjs",
+    "serve:static": "npx --yes http-server . -p 4173 -c-1"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
