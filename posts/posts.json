@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "welcome-to-my-blog",
+    "title": "Welcome to my blog",
+    "description": "An introduction to my development blog, projects and lessons learned.",
+    "date": "2027-01-02",
+    "tags": [
+      "Introduction",
+      "Web Development"
+    ],
+    "featured": true,
+    "file": "welcome-to-my-blog.md"
+  }
+]

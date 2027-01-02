@@ -208,6 +208,13 @@ textarea {
 
   width: var(--navbar-width);
   height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  /* Keep navigation scrollable while hiding the browser scrollbar. */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Legacy Edge / IE */
 
   z-index: 9999;
 
@@ -224,6 +231,13 @@ textarea {
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
 
   transition: background 0.3s ease;
+}
+
+.vertical-nav::-webkit-scrollbar,
+.vertical-nav .right::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, modern Edge */
+  width: 0;
+  height: 0;
 }
 
 .vertical-nav.scrolled {
@@ -246,6 +260,15 @@ textarea {
 
 .vertical-nav .right {
   width: 100%;
+  min-height: 0;
+}
+
+.vertical-nav ul {
+  padding: 0 0 1rem;
+}
+
+.vertical-nav a {
+  overflow-wrap: anywhere;
 }
 
 .vertical-nav ul {
@@ -1467,6 +1490,8 @@ main hr {
     width: 100%;
 
     height: var(--mobile-navbar-height);
+    max-height: var(--mobile-navbar-height);
+    overflow: visible;
 
     min-height: var(--mobile-navbar-height);
 
@@ -1536,6 +1561,10 @@ main hr {
     max-height: calc(100vh - var(--mobile-navbar-height));
 
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Legacy Edge / IE */
 
     padding: 0.5rem 4% 0.8rem;
 
@@ -2808,3 +2837,130 @@ footer[id] {
 
 /* Accessibility: keyboard-accessible skip navigation. */
 .skip-link{position:absolute;left:1rem;top:-5rem;z-index:9999;padding:.75rem 1rem;color:#fff;background:#5b4bdb;border-radius:.5rem}.skip-link:focus{top:1rem}
+
+
+/* =========================
+   SOCIAL LINKS + FEATURED BLOG
+   Additive styles; existing layout remains unchanged.
+   ========================= */
+.social-featured-section {
+  max-width: 1400px; margin: 0 auto; padding: 4rem 5%;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem;
+}
+.social-panel, .featured-post-panel, .blog-card, .blog-article {
+  min-width: 0; padding: 2rem; border: 1px solid var(--border, rgba(255,255,255,.15));
+  border-radius: 12px; background: var(--card, rgba(255,255,255,.06));
+}
+.social-featured-section h2, .blog-heading h1 { color: var(--accent); margin: .5rem 0 1rem; }
+.social-links-list { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.25rem; }
+.social-links-list a { display:inline-flex; padding:.7rem 1rem; border:1px solid var(--accent); border-radius:24px; color:var(--text); text-decoration:none; }
+.social-links-list a:hover, .social-links-list a:focus-visible { background:var(--accent); color:#fff; }
+.featured-post-content h3 { color:var(--accent); font-size:1.3rem; }
+.blog-page { max-width:1000px; min-height:70vh; margin:0 auto; padding:5rem 5%; }
+.blog-heading { margin-bottom:2rem; }
+.blog-heading h1 { font-size:clamp(2.2rem,5vw,3.5rem); }
+.blog-list { display:grid; gap:1.25rem; }
+.blog-card h2 { margin:.5rem 0; }
+.blog-card h2 a { color:var(--accent); text-decoration:none; }
+.blog-card h2 a:hover { text-decoration:underline; }
+.blog-post-meta, .blog-featured-label { color:var(--muted); font-size:.9rem; }
+.blog-featured-label { display:inline-block; color:var(--accent); font-weight:700; }
+.blog-article { line-height:1.8; overflow-wrap:anywhere; }
+.blog-article h1, .blog-article h2, .blog-article h3 { color:var(--accent); margin:1.5rem 0 .7rem; }
+.blog-article a { color:var(--accent); }
+.blog-article pre { overflow-x:auto; padding:1rem; border-radius:8px; background:rgba(0,0,0,.35); }
+.blog-article img { max-width:100%; height:auto; }
+.blog-status { color:var(--muted); margin:1rem 0; }
+.blog-footer { max-width:1000px; margin:0 auto; padding:2rem 5%; color:var(--muted); }
+.blog-footer a { color:var(--accent); }
+@media (max-width:700px) {
+ .social-featured-section { grid-template-columns:1fr; padding-top:3rem; padding-bottom:3rem; }
+ .social-panel, .featured-post-panel, .blog-card, .blog-article { padding:1.25rem; }
+}
+
+
+/* Featured LinkedIn post placeholder */
+.linkedin-featured-section { max-width: 1400px; margin: 0 auto; padding: 0 5% 4rem; }
+.linkedin-featured-card { max-width: 900px; margin: 0 auto; padding: 2rem; border: 1px solid var(--border, rgba(255,255,255,.15)); border-radius: 12px; background: var(--card, rgba(255,255,255,.06)); }
+.linkedin-featured-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+.linkedin-featured-heading h2 { color:var(--accent); margin:.5rem 0 0; }
+.linkedin-sample-label { padding:.35rem .7rem; border:1px solid var(--accent); border-radius:999px; color:var(--accent); font-size:.8rem; font-weight:700; }
+.linkedin-post-preview { padding:1.25rem; border:1px solid var(--border, rgba(255,255,255,.15)); border-radius:10px; background:rgba(0,0,0,.12); }
+.linkedin-post-author { display:flex; align-items:center; gap:.8rem; }
+.linkedin-avatar { display:grid; place-items:center; width:46px; height:46px; flex:0 0 46px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; }
+.linkedin-post-author strong, .linkedin-post-author span { display:block; }
+.linkedin-post-author span, .linkedin-post-hint { color:var(--muted); font-size:.88rem; }
+.linkedin-post-copy { line-height:1.75; margin:1.25rem 0 .75rem; }
+.linkedin-post-hint { padding:.75rem; border-left:3px solid var(--accent); }
+.linkedin-post-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding-top:1rem; border-top:1px solid var(--border, rgba(255,255,255,.15)); }
+@media (max-width:700px) { .linkedin-featured-section { padding-bottom:3rem; } .linkedin-featured-card { padding:1.25rem; } .linkedin-post-footer { align-items:flex-start; flex-direction:column; } }
+
+/* Hero portrait: keep a true circle at every viewport size. */
+.rightsection {
+  min-width: 0;
+}
+.rightsection img#hero-visual-image {
+  display: block;
+  box-sizing: border-box;
+  width: min(420px, 80vw);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  flex: 0 0 auto;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  .rightsection img#hero-visual-image {
+    width: clamp(180px, 72vw, 300px);
+    height: clamp(180px, 72vw, 300px);
+    max-width: calc(100vw - 2rem);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .rightsection img#hero-visual-image {
+    width: min(70vw, 250px);
+    height: min(70vw, 250px);
+  }
+}
+
+
+/* Ensure the actual hero portrait receives the floating animation. */
+.rightsection img#hero-visual-image {
+  animation: heroImageFloat 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Keep the motion accessible when the operating system requests reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .rightsection img#hero-visual-image {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+
+
+/* Force hero portrait float animation: final override */
+#hero-visual-image {
+  animation-name: heroPortraitFloatFix !important;
+  animation-duration: 3s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: infinite !important;
+  animation-direction: alternate !important;
+  animation-fill-mode: both !important;
+  animation-play-state: running !important;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+@keyframes heroPortraitFloatFix {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -16px, 0); }
+}

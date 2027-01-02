@@ -143,8 +143,52 @@ async function ensureSchema() {
     ["hero_image", "VARCHAR(1000) NULL"],
     ["about_image", "VARCHAR(1000) NULL"],
     ["footer_description", "LONGTEXT NULL"],
+    ["linkedin_post_title", "VARCHAR(255) NULL"],
+    ["linkedin_post_text", "LONGTEXT NULL"],
+    ["linkedin_post_url", "VARCHAR(1000) NULL"],
+    ["linkedin_post_image", "VARCHAR(1000) NULL"],
+    ["linkedin_post_date", "VARCHAR(100) NULL"],
+    ["linkedin_post_likes", "VARCHAR(100) NULL"],
+    ["linkedin_post_comments", "VARCHAR(100) NULL"],
+    ["linkedin_post_reposts", "VARCHAR(100) NULL"],
   ];
   for (const [c, d] of siteCols) await addColumn("site_content", c, d);
+  await db.query(`CREATE TABLE IF NOT EXISTS featured_linkedin_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    post_text LONGTEXT NULL,
+    post_url VARCHAR(1000) NULL,
+    image_url VARCHAR(1000) NULL,
+    post_date VARCHAR(100) NULL,
+    likes VARCHAR(100) NULL,
+    comments VARCHAR(100) NULL,
+    reposts VARCHAR(100) NULL,
+    is_featured TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`);
+  // Preserve the previously configured single featured LinkedIn post when upgrading.
+  const [[linkedinCount]] = await db.query("SELECT COUNT(*) AS total FROM featured_linkedin_posts");
+  if (!Number(linkedinCount.total)) {
+    const legacy = await getSite();
+    if (legacy.linkedin_post_title || legacy.linkedin_post_text || legacy.linkedin_post_url) {
+      await db.query(`INSERT INTO featured_linkedin_posts (title,post_text,post_url,image_url,post_date,likes,comments,reposts)
+        VALUES (?,?,?,?,?,?,?,?)`, [legacy.linkedin_post_title || "Featured LinkedIn Post", legacy.linkedin_post_text || "", legacy.linkedin_post_url || "", legacy.linkedin_post_image || "", legacy.linkedin_post_date || "", legacy.linkedin_post_likes || "", legacy.linkedin_post_comments || "", legacy.linkedin_post_reposts || ""]);
+    }
+  }
+  await db.query(`CREATE TABLE IF NOT EXISTS blog_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(180) NOT NULL UNIQUE,
+    title VARCHAR(255) NOT NULL,
+    description VARCHAR(500) NULL,
+    markdown LONGTEXT NOT NULL,
+    published_date DATE NULL,
+    tags VARCHAR(1000) NULL,
+    featured TINYINT(1) NOT NULL DEFAULT 0,
+    published TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`);
   const tables = {
     skills: [
       ["category", "VARCHAR(100) NOT NULL DEFAULT 'Other'"],
@@ -328,13 +372,15 @@ async function getSite() {
 }
 async function publicData() {
   const site = await getSite();
-  const [[skills], [projects], [experiences], [certificates], [education]] =
+  const [[skills], [projects], [experiences], [certificates], [education], [blogPosts], [linkedinPosts]] =
     await Promise.all([
       db.query("SELECT * FROM skills ORDER BY sort_order,id"),
       db.query("SELECT * FROM projects ORDER BY sort_order,id"),
       db.query("SELECT * FROM experiences ORDER BY sort_order,id"),
       db.query("SELECT * FROM certificates ORDER BY sort_order,id"),
       db.query("SELECT * FROM education ORDER BY sort_order,id"),
+      db.query("SELECT id,slug,title,description,markdown,published_date,tags,featured,published,updated_at FROM blog_posts WHERE published=1 ORDER BY published_date DESC,id DESC"),
+      db.query("SELECT * FROM featured_linkedin_posts WHERE is_featured=1 ORDER BY created_at DESC,id DESC"),
     ]);
   return {
     site: {
@@ -368,19 +414,23 @@ async function publicData() {
       ...x,
       logo_image: storedUrl(x.logo_image),
     })),
+    blogPosts,
+    linkedinPosts,
   };
 }
 async function adminData() {
   const site = await getSite();
-  const [[skills], [projects], [experiences], [certificates], [education]] =
+  const [[skills], [projects], [experiences], [certificates], [education], [blogPosts], [linkedinPosts]] =
     await Promise.all([
       db.query("SELECT * FROM skills ORDER BY sort_order,id"),
       db.query("SELECT * FROM projects ORDER BY sort_order,id"),
       db.query("SELECT * FROM experiences ORDER BY sort_order,id"),
       db.query("SELECT * FROM certificates ORDER BY sort_order,id"),
       db.query("SELECT * FROM education ORDER BY sort_order,id"),
+      db.query("SELECT * FROM blog_posts ORDER BY published_date DESC,id DESC"),
+      db.query("SELECT * FROM featured_linkedin_posts ORDER BY created_at DESC,id DESC"),
     ]);
-  return { site, skills, projects, experiences, certificates, education };
+  return { site, skills, projects, experiences, certificates, education, blogPosts, linkedinPosts };
 }
 
 async function saveRow(table, id, values) {
@@ -430,6 +480,14 @@ async function handleSite(request) {
     location: f.location || "",
     hero_typed: f.hero_typed || "",
     footer_description: f.footer_description || "",
+    linkedin_post_title: f.linkedin_post_title || current.linkedin_post_title || "",
+    linkedin_post_text: f.linkedin_post_text || current.linkedin_post_text || "",
+    linkedin_post_url: f.linkedin_post_url || current.linkedin_post_url || "",
+    linkedin_post_image: f.linkedin_post_image || current.linkedin_post_image || "",
+    linkedin_post_date: f.linkedin_post_date || current.linkedin_post_date || "",
+    linkedin_post_likes: f.linkedin_post_likes || current.linkedin_post_likes || "",
+    linkedin_post_comments: f.linkedin_post_comments || current.linkedin_post_comments || "",
+    linkedin_post_reposts: f.linkedin_post_reposts || current.linkedin_post_reposts || "",
   };
   for (const [field, urlField, folder] of [
     ["profile_image", "profile_image_url", "profile"],
@@ -733,6 +791,45 @@ async function main(request) {
     const site = await getSite();
     await deleteMedia(site[field]);
     await saveRow("site_content", 1, { [field]: null, [`${field}_url`]: "" });
+    return json({ ok: true });
+  }
+  if (path === "/admin/linkedin-posts" && method === "POST") {
+    requireAuth(request);
+    const body = await request.json();
+    const title = String(body.title || "").trim();
+    if (!title) return json({ error: "Post heading is required." }, 400);
+    const values = { title, post_text: String(body.post_text || ""), post_url: String(body.post_url || ""), image_url: String(body.image_url || ""), post_date: String(body.post_date || ""), likes: String(body.likes || ""), comments: String(body.comments || ""), reposts: String(body.reposts || ""), is_featured: body.is_featured === false ? 0 : 1 };
+    const id = body.id ? Number(body.id) : null;
+    const savedId = await saveRow("featured_linkedin_posts", id, values);
+    return json({ ok: true, id: Number(savedId || id) });
+  }
+  const linkedinPostMatch = path.match(/^\/admin\/linkedin-posts\/(\d+)$/);
+  if (linkedinPostMatch && method === "DELETE") {
+    requireAuth(request);
+    await db.query("DELETE FROM featured_linkedin_posts WHERE id=?", [Number(linkedinPostMatch[1])]);
+    return json({ ok: true });
+  }
+  if (path === "/admin/blog-posts" && method === "POST") {
+    requireAuth(request);
+    const body = await request.json();
+    const slug = String(body.slug || "").trim().toLowerCase();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({ error: "Slug must use lowercase letters, numbers and hyphens." }, 400);
+    if (!String(body.title || "").trim() || !String(body.markdown || "").trim()) return json({ error: "Title and Markdown content are required." }, 400);
+    const id = body.id ? Number(body.id) : null;
+    try {
+      const values = { slug, title: String(body.title).trim(), description: String(body.description || "").trim(), markdown: String(body.markdown), published_date: body.published_date || null, tags: String(body.tags || ""), featured: body.featured ? 1 : 0, published: body.published ? 1 : 0 };
+      if (values.featured) await db.query("UPDATE blog_posts SET featured=0");
+      const savedId = await saveRow("blog_posts", id, values);
+      return json({ ok: true, id: Number(savedId || id) });
+    } catch (error) {
+      if (error.code === "ER_DUP_ENTRY") return json({ error: "That blog slug already exists." }, 409);
+      throw error;
+    }
+  }
+  const blogPostMatch = path.match(/^\/admin\/blog-posts\/(\d+)$/);
+  if (blogPostMatch && method === "DELETE") {
+    requireAuth(request);
+    await db.query("DELETE FROM blog_posts WHERE id=?", [Number(blogPostMatch[1])]);
     return json({ ok: true });
   }
   const entity = path.match(

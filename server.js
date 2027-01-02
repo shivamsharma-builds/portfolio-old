@@ -137,6 +137,14 @@ async function ensureSchemaCompatibility() {
     ["hero_image", "VARCHAR(1000) NULL"],
     ["about_image", "VARCHAR(1000) NULL"],
     ["footer_description", "LONGTEXT NULL"],
+    ["linkedin_post_title", "VARCHAR(255) NULL"],
+    ["linkedin_post_text", "LONGTEXT NULL"],
+    ["linkedin_post_url", "VARCHAR(1000) NULL"],
+    ["linkedin_post_image", "VARCHAR(1000) NULL"],
+    ["linkedin_post_date", "VARCHAR(100) NULL"],
+    ["linkedin_post_likes", "VARCHAR(100) NULL"],
+    ["linkedin_post_comments", "VARCHAR(100) NULL"],
+    ["linkedin_post_reposts", "VARCHAR(100) NULL"],
   ];
   const skills = [
     ["category", "VARCHAR(100) NOT NULL DEFAULT 'Other'"],
@@ -157,6 +165,40 @@ async function ensureSchemaCompatibility() {
     ["sort_order", "INT DEFAULT 0"],
   ];
   for (const [c, d] of site) await ensureColumn("site_content", c, d);
+  await pool.query(`CREATE TABLE IF NOT EXISTS featured_linkedin_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    post_text LONGTEXT NULL,
+    post_url VARCHAR(1000) NULL,
+    image_url VARCHAR(1000) NULL,
+    post_date VARCHAR(100) NULL,
+    likes VARCHAR(100) NULL,
+    comments VARCHAR(100) NULL,
+    reposts VARCHAR(100) NULL,
+    is_featured TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS blog_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(180) NOT NULL UNIQUE,
+    title VARCHAR(255) NOT NULL,
+    description VARCHAR(500) NULL,
+    markdown LONGTEXT NOT NULL,
+    published_date DATE NULL,
+    tags VARCHAR(1000) NULL,
+    featured TINYINT(1) NOT NULL DEFAULT 0,
+    published TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`);
+  const [[existingLinkedin]] = await pool.query("SELECT COUNT(*) AS total FROM featured_linkedin_posts");
+  if (!Number(existingLinkedin.total)) {
+    const [[legacy]] = await pool.query("SELECT * FROM site_content WHERE id=1 LIMIT 1");
+    if (legacy && (legacy.linkedin_post_title || legacy.linkedin_post_text || legacy.linkedin_post_url)) {
+      await pool.query(`INSERT INTO featured_linkedin_posts (title,post_text,post_url,image_url,post_date,likes,comments,reposts) VALUES (?,?,?,?,?,?,?,?)`, [legacy.linkedin_post_title || "Featured LinkedIn Post", legacy.linkedin_post_text || "", legacy.linkedin_post_url || "", legacy.linkedin_post_image || "", legacy.linkedin_post_date || "", legacy.linkedin_post_likes || "", legacy.linkedin_post_comments || "", legacy.linkedin_post_reposts || ""]);
+    }
+  }
   for (const [c, d] of skills) await ensureColumn("skills", c, d);
   await pool.query(`UPDATE skills SET category = CASE
     WHEN LOWER(title) IN ('c','c++','cpp','java','python','javascript','typescript','php','go','rust','kotlin','swift') THEN 'Languages'
@@ -539,6 +581,8 @@ app.get("/api/public", async (_req, res) => {
     const [education] = await pool.query(
       "SELECT * FROM education ORDER BY sort_order,id",
     );
+    const [blogPosts] = await pool.query("SELECT id,slug,title,description,markdown,published_date,tags,featured,published,updated_at FROM blog_posts WHERE published=1 ORDER BY published_date DESC,id DESC");
+    const [linkedinPosts] = await pool.query("SELECT * FROM featured_linkedin_posts WHERE is_featured=1 ORDER BY created_at DESC,id DESC");
     const site = normalizedSite(rawSite || {});
     res.json({
       site: {
@@ -609,6 +653,8 @@ app.get("/api/public", async (_req, res) => {
             ? fileUrl(e.logo_image)
             : e.logo_image || "",
       })),
+      blogPosts,
+      linkedinPosts,
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -635,6 +681,8 @@ app.get("/api/admin/data", auth, async (_req, res) => {
     const [education] = await pool.query(
       "SELECT * FROM education ORDER BY sort_order,id",
     );
+    const [blogPosts] = await pool.query("SELECT * FROM blog_posts ORDER BY published_date DESC,id DESC");
+    const [linkedinPosts] = await pool.query("SELECT * FROM featured_linkedin_posts ORDER BY created_at DESC,id DESC");
     res.json({
       site: normalizedSite(rawSite || {}),
       skills,
@@ -642,6 +690,8 @@ app.get("/api/admin/data", auth, async (_req, res) => {
       experiences,
       certificates,
       education,
+      blogPosts,
+      linkedinPosts,
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -1146,6 +1196,55 @@ app.delete("/api/admin/site-image/:field", auth, async (req, res) => {
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
+});
+
+// Admin-managed LinkedIn posts and Markdown blog posts.
+app.post("/api/admin/linkedin-posts", auth, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const title = String(body.title || "").trim();
+    if (!title) return res.status(400).json({ error: "Post heading is required." });
+    const values = {
+      title,
+      post_text: String(body.post_text || ""),
+      post_url: String(body.post_url || ""),
+      image_url: String(body.image_url || ""),
+      post_date: String(body.post_date || ""),
+      likes: String(body.likes || ""),
+      comments: String(body.comments || ""),
+      reposts: String(body.reposts || ""),
+      is_featured: body.is_featured === false || body.is_featured === "false" ? 0 : 1,
+    };
+    const id = body.id ? Number(body.id) : null;
+    const result = id ? await dynamicUpdate("featured_linkedin_posts", id, values) : await dynamicInsert("featured_linkedin_posts", values);
+    res.json({ ok: true, id: id || result.insertId || result });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.delete("/api/admin/linkedin-posts/:id", auth, async (req, res) => {
+  try { await pool.query("DELETE FROM featured_linkedin_posts WHERE id=?", [Number(req.params.id)]); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post("/api/admin/blog-posts", auth, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const slug = String(body.slug || "").trim().toLowerCase();
+    const title = String(body.title || "").trim();
+    const markdown = String(body.markdown || "");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return res.status(400).json({ error: "Slug must use lowercase letters, numbers and hyphens." });
+    if (!title || !markdown.trim()) return res.status(400).json({ error: "Title and Markdown content are required." });
+    const id = body.id ? Number(body.id) : null;
+    const values = { slug, title, description: String(body.description || ""), markdown, published_date: body.published_date || null, tags: String(body.tags || ""), featured: body.featured === true || body.featured === "true" ? 1 : 0, published: body.published === true || body.published === "true" ? 1 : 0 };
+    if (values.featured) await pool.query("UPDATE blog_posts SET featured=0");
+    const result = id ? await dynamicUpdate("blog_posts", id, values) : await dynamicInsert("blog_posts", values);
+    res.json({ ok: true, id: id || result.insertId || result });
+  } catch (e) {
+    if (e.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "That blog slug already exists." });
+    res.status(500).json({ error: e.message });
+  }
+});
+app.delete("/api/admin/blog-posts/:id", auth, async (req, res) => {
+  try { await pool.query("DELETE FROM blog_posts WHERE id=?", [Number(req.params.id)]); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.use((err, req, res, next) => {

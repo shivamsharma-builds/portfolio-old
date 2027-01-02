@@ -19,6 +19,30 @@ CREATE TABLE IF NOT EXISTS site_content (
     location VARCHAR(255),
     profile_image VARCHAR(500),
     resume_file VARCHAR(500),
+    linkedin_post_title VARCHAR(255) NULL,
+    linkedin_post_text LONGTEXT NULL,
+    linkedin_post_url VARCHAR(1000) NULL,
+    linkedin_post_image VARCHAR(1000) NULL,
+    linkedin_post_date VARCHAR(100) NULL,
+    linkedin_post_likes VARCHAR(100) NULL,
+    linkedin_post_comments VARCHAR(100) NULL,
+    linkedin_post_reposts VARCHAR(100) NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE IF NOT EXISTS featured_linkedin_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    post_text LONGTEXT NULL,
+    post_url VARCHAR(1000) NULL,
+    image_url VARCHAR(1000) NULL,
+    post_date VARCHAR(100) NULL,
+    likes VARCHAR(100) NULL,
+    comments VARCHAR(100) NULL,
+    reposts VARCHAR(100) NULL,
+    is_featured TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
@@ -149,4 +173,19 @@ CREATE TABLE IF NOT EXISTS education (
     description LONGTEXT,
     url VARCHAR(1000),
     sort_order INT DEFAULT 0
+);
+
+-- Admin-managed blog articles. Existing databases are migrated automatically by the API.
+CREATE TABLE IF NOT EXISTS blog_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(180) NOT NULL UNIQUE,
+    title VARCHAR(255) NOT NULL,
+    description VARCHAR(500) NULL,
+    markdown LONGTEXT NOT NULL,
+    published_date DATE NULL,
+    tags VARCHAR(1000) NULL,
+    featured TINYINT(1) NOT NULL DEFAULT 0,
+    published TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

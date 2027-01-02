@@ -4,6 +4,7 @@ let data = {
   projects: [],
   experiences: [],
   certificates: [],
+  blogPosts: [],
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -130,6 +131,8 @@ async function load() {
     renderExperiences();
     renderCertificates();
     renderEducation();
+    renderBlogPosts();
+    renderLinkedinPosts();
     setStatus($("#siteStatus"), "");
   } catch (error) {
     if (!error.message.includes("session expired"))
@@ -1017,6 +1020,107 @@ async function addProject() {
     button.textContent = originalText;
   }
 }
+
+function renderLinkedinPosts() {
+  const mount = $("#linkedinPostsAdmin");
+  if (!mount) return;
+  mount.innerHTML = (data.linkedinPosts || []).map(post => `
+    <form class="linkedinAdminForm item" data-id="${esc(post.id)}">
+      <div class="grid">
+        <div><label>Post heading</label><input name="title" required value="${esc(post.title || "")}"></div>
+        <div><label>LinkedIn post URL</label><input name="post_url" type="url" value="${esc(post.post_url || "")}" placeholder="https://www.linkedin.com/posts/..."></div>
+        <div class="full"><label>Post text</label><textarea name="post_text" rows="5">${esc(post.post_text || "")}</textarea></div>
+        <div><label>Post image URL (optional)</label><input name="image_url" type="url" value="${esc(post.image_url || "")}"></div>
+        <div><label>Post date</label><input name="post_date" type="date" value="${esc(post.post_date || "")}"></div>
+        <div><label>Likes</label><input name="likes" value="${esc(post.likes || "")}"></div>
+        <div><label>Comments</label><input name="comments" value="${esc(post.comments || "")}"></div>
+        <div><label>Reposts</label><input name="reposts" value="${esc(post.reposts || "")}"></div>
+        <div><label><input type="checkbox" name="is_featured" ${post.is_featured ? "checked" : ""}> Show on portfolio</label></div>
+      </div>
+      <div class="actions"><button type="submit">Save Featured Post</button><button type="button" class="danger deleteLinkedinPost" data-id="${esc(post.id)}">Delete</button></div>
+    </form>`).join("") || '<p class="muted">No featured LinkedIn posts yet. Click “Add Featured Post” to create one.</p>';
+}
+
+function renderBlogPosts() {
+  const mount = $("#blogPostsAdmin");
+  if (!mount) return;
+  mount.innerHTML = (data.blogPosts || []).map(post => `
+    <form class="blogAdminForm item" data-id="${esc(post.id)}">
+      <div class="grid">
+        <div><label>Title</label><input name="title" required value="${esc(post.title)}"></div>
+        <div><label>URL slug</label><input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(post.slug)}"></div>
+        <div class="full"><label>SEO description</label><input name="description" maxlength="500" value="${esc(post.description || "")}"></div>
+        <div><label>Publication date</label><input type="date" name="published_date" value="${esc(String(post.published_date || "").slice(0,10))}"></div>
+        <div><label>Tags (comma separated)</label><input name="tags" value="${esc(post.tags || "")}"></div>
+        <div class="full"><label>Markdown content</label><textarea name="markdown" rows="12" required>${esc(post.markdown || "")}</textarea></div>
+        <div><label><input type="checkbox" name="featured" ${post.featured ? "checked" : ""}> Featured post</label></div>
+        <div><label><input type="checkbox" name="published" ${post.published ? "checked" : ""}> Published</label></div>
+      </div>
+      <div class="actions"><button type="submit">Save post</button><button type="button" class="danger deleteBlogPost" data-id="${esc(post.id)}">Delete</button><a href="/blog.html?post=${encodeURIComponent(post.slug)}" target="_blank" rel="noopener">Preview</a></div>
+    </form>`).join("") || '<p class="muted">No blog posts yet. Click “New Blog Post” to create one.</p>';
+}
+
+$("#newLinkedinPost")?.addEventListener("click", async () => {
+  try {
+    await api("/api/admin/linkedin-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "New LinkedIn post", post_text: "", post_url: "", image_url: "", post_date: new Date().toISOString().slice(0,10), likes: "", comments: "", reposts: "", is_featured: true }) });
+    await load();
+    $("#blogCard")?.scrollIntoView({ behavior: "smooth" });
+  } catch (error) { setStatus($("#linkedinStatus"), error.message); }
+});
+
+document.addEventListener("submit", async event => {
+  const form = event.target.closest(".linkedinAdminForm");
+  if (!form) return;
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form).entries());
+  values.id = Number(form.dataset.id);
+  values.is_featured = form.elements.is_featured.checked;
+  try {
+    await api("/api/admin/linkedin-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+    setStatus($("#linkedinStatus"), "Featured LinkedIn post saved.", true);
+    await load();
+  } catch (error) { setStatus($("#linkedinStatus"), error.message); }
+});
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest(".deleteLinkedinPost");
+  if (!button) return;
+  if (!confirm("Delete this featured LinkedIn post permanently?")) return;
+  try { await api(`/api/admin/linkedin-posts/${button.dataset.id}`, { method: "DELETE" }); await load(); setStatus($("#linkedinStatus"), "Featured LinkedIn post deleted.", true); }
+  catch (error) { setStatus($("#linkedinStatus"), error.message); }
+});
+
+$("#newBlogPost")?.addEventListener("click", async () => {
+  const slug = `new-post-${Date.now()}`;
+  try {
+    await api("/api/admin/blog-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, title: "New blog post", description: "Add a concise SEO description.", markdown: "# New blog post\n\nStart writing your article here.", published_date: new Date().toISOString().slice(0,10), tags: "", featured: false, published: false }) });
+    await load();
+    $("#blogCard")?.scrollIntoView({ behavior: "smooth" });
+  } catch (error) { setStatus($("#blogStatus"), error.message); }
+});
+
+document.addEventListener("submit", async event => {
+  const form = event.target.closest(".blogAdminForm");
+  if (!form) return;
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form).entries());
+  values.id = Number(form.dataset.id);
+  values.featured = form.elements.featured.checked;
+  values.published = form.elements.published.checked;
+  try {
+    await api("/api/admin/blog-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+    setStatus($("#blogStatus"), "Blog post saved successfully.", true);
+    await load();
+  } catch (error) { setStatus($("#blogStatus"), error.message); }
+});
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest(".deleteBlogPost");
+  if (!button) return;
+  if (!confirm("Delete this blog post permanently?")) return;
+  try { await api(`/api/admin/blog-posts/${button.dataset.id}`, { method: "DELETE" }); await load(); setStatus($("#blogStatus"), "Blog post deleted.", true); }
+  catch (error) { setStatus($("#blogStatus"), error.message); }
+});
 
 $("#saveAllBtn")?.addEventListener("click", saveAllData);
 

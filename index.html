@@ -38,6 +38,8 @@
   <link rel="preload" as="image" href="./src/assets/images/profile.jpg">
 
   <meta name="theme-color" content="#0a0a23">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:creator" content="@shivamsharma_builds">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="./public/icons/favicon.png">
@@ -170,6 +172,50 @@
 
       <div data-component="Certificates"><section class="project-section" id="certificates" aria-labelledby="certificates-title"><h2 id="certificates-title">Certificates</h2><div class="project-grid" id="certificates-list"><p>Professional certificates and completed learning achievements.</p></div></section></div>
 
+      <hr>
+      <section class="social-featured-section" id="social-links" aria-labelledby="social-title">
+        <div class="social-panel">
+          <span class="section-kicker">Find me online</span><h2 id="social-title">Social Links</h2>
+          <p>Connect with me and follow my development journey.</p>
+          <div class="social-links-list">
+            <a href="https://github.com/shivamsharma-builds" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
+            <a href="mailto:shivamsharma123jmt@gmail.com">Email ↗</a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
+        </div>
+        <div class="featured-post-panel" aria-labelledby="featured-post-title">
+          <span class="section-kicker">From the blog</span><h2 id="featured-post-title">Featured Post</h2>
+          <div id="featured-post" class="featured-post-content"><p>Read tutorials, project notes and development articles on my blog.</p><a class="button-link" href="./blog.html">Explore the blog</a></div>
+        </div>
+      </section>
+
+      <!-- Featured LinkedIn post placeholder: replace sample content and URL when ready. -->
+      <section class="linkedin-featured-section" id="featured-linkedin" aria-labelledby="linkedin-featured-title">
+        <article class="linkedin-featured-card">
+          <div class="linkedin-featured-heading">
+            <div>
+              <span class="section-kicker">Featured on LinkedIn</span>
+              <h2 id="linkedin-featured-title">My Top LinkedIn Post</h2>
+            </div>
+            <span class="linkedin-sample-label">Sample content</span>
+          </div>
+          <div class="linkedin-post-preview">
+            <div class="linkedin-post-author">
+              <div class="linkedin-avatar" aria-hidden="true">SS</div>
+              <div><strong>Shivam Sharma</strong><span>Web Developer · C++ Programmer</span></div>
+            </div>
+            <p class="linkedin-post-copy">
+              <strong>Building, learning, and growing every day! 🚀</strong><br>
+              Sharing a quick update from my development journey. I enjoy turning ideas into practical projects, exploring new technologies, and learning something valuable with every build.
+            </p>
+            <p class="linkedin-post-hint">This is placeholder text. Replace it with the text and image from your actual top LinkedIn post.</p>
+            <div class="linkedin-post-footer">
+              <span>👍 Like · 💬 Comment · ↗ Repost</span>
+              <a class="button-link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn (replace this URL with your featured post URL)">View on LinkedIn ↗</a>
+            </div>
+          </div>
+        </article>
+      </section>
     </main>
 
     <div data-component="Contact"><footer id="contact"><div class="footer-container"><section class="contact-info" aria-labelledby="contact-title"><h2 id="contact-title">Contact Me</h2><p class="contact-description">Have a project, idea, or opportunity in mind? Send me a message and I’ll get back to you.</p><div class="contact-item"><img src="./public/icons/gmail.png" alt="" aria-hidden="true" width="32" height="32"><div><h3>Email</h3><a id="contact-email" href="mailto:shivamsharma123jmt@gmail.com">shivamsharma123jmt@gmail.com</a></div></div><div class="contact-item"><img src="./public/icons/github.png" alt="" aria-hidden="true" width="32" height="32"><div><h3>GitHub</h3><a id="contact-github" href="https://github.com/shivamsharma-builds" target="_blank" rel="noopener noreferrer">github.com/shivamsharma-builds</a></div></div><div class="contact-item"><span class="contact-icon" aria-hidden="true">📍</span><div><h3>Location</h3><p id="contact-location">India</p></div></div></section><form class="contact-form" id="contact-form" novalidate><h2>Send Me a Message</h2><div class="form-group"><label for="name">Name</label><input type="text" id="name" name="name" placeholder="Your Name" autocomplete="name" required></div><div class="form-group"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="Your Email" autocomplete="email" required></div><div class="form-group"><label for="message">Message</label><textarea id="message" name="message" placeholder="Your Message" required></textarea></div><button type="submit" class="submit-btn">Send Message</button><p class="form-status" id="form-status" role="status" aria-live="polite"></p></form></div><div class="footer-bottom"><p>© 2026 <strong id="footer-name">Shivam Sharma</strong>. All Rights Reserved.</p><p class="footer-description">A personal portfolio showcasing my skills, projects, and passion for creating modern and meaningful digital experiences.</p></div></footer></div>
@@ -183,6 +229,8 @@
 
   <!-- Main JavaScript -->
   <script src="./script.js"></script>
+  <script src="./blog-config.js"></script>
+  <script src="./featured-post.js?v=20270103" defer></script>
 
 </body>
 </html>
